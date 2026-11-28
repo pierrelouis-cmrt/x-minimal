@@ -1,5 +1,5 @@
 # Once a week (and on demand from the Actions tab): merge os6/x-minimal's main into this fork's main, check that
-# both the Chrome and the Firefox builds still pass, and push. A merge conflict or a failed build stops the run
+# the Firefox build still passes, and push. A merge conflict or a failed build stops the run
 # before anything is pushed, and GitHub emails you that the run failed: then merge by hand
 # (git pull https://github.com/os6/x-minimal.git main).
 #
@@ -51,8 +51,6 @@ jobs:
         run: bun install --frozen-lockfile
       - if: steps.merge.outputs.changed == 'true'
         run: bun run check
-      - if: steps.merge.outputs.changed == 'true'
-        run: bun run build
       - if: steps.merge.outputs.changed == 'true'
         run: bun run build:firefox
       - if: steps.merge.outputs.changed == 'true'

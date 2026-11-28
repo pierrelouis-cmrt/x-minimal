@@ -2,6 +2,8 @@
   <img src="brand/logo.svg" alt="X–Minimal" width="300">
 </p>
 
+> **This fork is the Firefox port** of [os6/x-minimal](https://github.com/os6/x-minimal), with a softer dark theme. Its releases are Firefox builds only: for Chrome, use the original.
+
 X–Minimal is a Chrome and Firefox extension that restyles x.com (formerly Twitter) in place: one column, one gutter, words instead of icons, and hairlines instead of boxes.
 
 It runs only on X's own sites (x.com, pro.x.com and twitter.com), and it asks for one permission, `storage`, to remember your settings. It makes two kinds of request of its own, both to X: it fetches X's translation of a post when you press "translate", and it looks up matching people as you type in the palette (outside tune), using the same lookup X's own search box makes as you type. Dark and light work by setting X's own `night_mode` cookie in your browser. Apart from those requests to X, nothing leaves your browser. The [privacy policy](PRIVACY.md) has the details.

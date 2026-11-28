@@ -1,9 +1,10 @@
-# Push a tag named after package.json's version (git tag v1.0.2 && git push origin v1.0.2) and this builds both
-# browsers and publishes a GitHub Release with:
-#   x-minimal-<version>-chrome.zip    unzip, then "Load unpacked" in chrome://extensions (or upload to the Chrome Web Store)
+# Push a tag named after package.json's version (git tag v1.0.2 && git push origin v1.0.2) and this builds the
+# Firefox version and publishes a GitHub Release with:
 #   x-minimal-<version>-firefox.zip   a temporary add-on in about:debugging, or the upload for addons.mozilla.org
 #   x-minimal-<version>-sources.zip   the source code AMO asks for
 #   x-minimal-<version>-firefox.xpi   signed by Mozilla, installs for good: only when the AMO secrets below are set
+#
+# Firefox only: Chrome builds come from the original, os6/x-minimal.
 #
 # Signing: create API credentials at https://addons.mozilla.org/developers/addon/api/key/ and add them to this
 # repo's secrets as AMO_JWT_ISSUER and AMO_JWT_SECRET. The add-on is signed "unlisted": Mozilla signs it but it
@@ -38,7 +39,6 @@ jobs:
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - run: bun install --frozen-lockfile
       - run: bun run check
-      - run: bun run zip
       - run: bun run zip:firefox
       - name: Sign for Firefox (unlisted)
         env:
@@ -63,12 +63,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           V: ${{ steps.version.outputs.version }}
         run: |
-          files=(.output/x-minimal-$V-chrome.zip .output/x-minimal-$V-firefox.zip .output/x-minimal-$V-sources.zip)
+          files=(.output/x-minimal-$V-firefox.zip .output/x-minimal-$V-sources.zip)
           [ -f ".output/x-minimal-$V-firefox.xpi" ] && files+=(".output/x-minimal-$V-firefox.xpi")
           gh release create "$GITHUB_REF_NAME" "${files[@]}" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "x–minimal $V" \
+            --title "x–minimal $V for Firefox" \
             --notes "Built from $(git rev-parse --short HEAD), which includes os6/x-minimal $V.
 
           - **Firefox:** install \`x-minimal-$V-firefox.xpi\` if it is attached (signed, stays installed). Otherwise load \`x-minimal-$V-firefox.zip\` as a temporary add-on in \`about:debugging\`.
-          - **Chrome:** unzip \`x-minimal-$V-chrome.zip\`, then **Load unpacked** in \`chrome://extensions\` with Developer mode on."
+
+          For Chrome, use the original: https://github.com/os6/x-minimal"
