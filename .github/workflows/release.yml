@@ -1,0 +1,74 @@
+# Push a tag named after package.json's version (git tag v1.0.2 && git push origin v1.0.2) and this builds both
+# browsers and publishes a GitHub Release with:
+#   x-minimal-<version>-chrome.zip    unzip, then "Load unpacked" in chrome://extensions (or upload to the Chrome Web Store)
+#   x-minimal-<version>-firefox.zip   a temporary add-on in about:debugging, or the upload for addons.mozilla.org
+#   x-minimal-<version>-sources.zip   the source code AMO asks for
+#   x-minimal-<version>-firefox.xpi   signed by Mozilla, installs for good: only when the AMO secrets below are set
+#
+# Signing: create API credentials at https://addons.mozilla.org/developers/addon/api/key/ and add them to this
+# repo's secrets as AMO_JWT_ISSUER and AMO_JWT_SECRET. The add-on is signed "unlisted": Mozilla signs it but it
+# never appears on addons.mozilla.org. AMO refuses a version it has already signed, so each release needs a new
+# version number.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency: release-${{ github.ref_name }}
+jobs:
+  release:
+    if: github.repository == 'pierrelouis-cmrt/x-minimal'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - name: Tag matches package.json
+        id: version
+        run: |
+          v=$(jq -r .version package.json)
+          if [ "$GITHUB_REF_NAME" != "v$v" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match package.json version $v (expected v$v)"
+            exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run zip
+      - run: bun run zip:firefox
+      - name: Sign for Firefox (unlisted)
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          V: ${{ steps.version.outputs.version }}
+        run: |
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "No AMO secrets: skipping signing. The release will have the unsigned zips only."
+            exit 0
+          fi
+          bunx web-ext@10.8.0 sign \
+            --source-dir .output/firefox-mv3 \
+            --artifacts-dir .output/signed \
+            --channel unlisted \
+            --upload-source-code ".output/x-minimal-$V-sources.zip" \
+            --approval-timeout 900000 \
+            --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET"
+          mv .output/signed/*.xpi ".output/x-minimal-$V-firefox.xpi"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.version.outputs.version }}
+        run: |
+          files=(.output/x-minimal-$V-chrome.zip .output/x-minimal-$V-firefox.zip .output/x-minimal-$V-sources.zip)
+          [ -f ".output/x-minimal-$V-firefox.xpi" ] && files+=(".output/x-minimal-$V-firefox.xpi")
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "x–minimal $V" \
+            --notes "Built from $(git rev-parse --short HEAD), which includes os6/x-minimal $V.
+
+          - **Firefox:** install \`x-minimal-$V-firefox.xpi\` if it is attached (signed, stays installed). Otherwise load \`x-minimal-$V-firefox.zip\` as a temporary add-on in \`about:debugging\`.
+          - **Chrome:** unzip \`x-minimal-$V-chrome.zip\`, then **Load unpacked** in \`chrome://extensions\` with Developer mode on."
