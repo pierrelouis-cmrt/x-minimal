@@ -22,7 +22,7 @@ const PAGE: Record<string, string> = {
 /** GitHub's "something looks wrong" form for this page, with the page, version and browser filled in. The outline
  * itself goes on the clipboard: it is too long for a link (GitHub's are cut at about 8 KB). */
 export function issueUrl(ctx: Ctx, kind: 'page' | 'popup'): string {
-  let home = 'https://github.com/os6/x-minimal';
+  let home = 'https://github.com/pierrelouis-cmrt/x-minimal';
   let version = '?';
   try {
     const m = browser.runtime.getManifest();
@@ -33,14 +33,14 @@ export function issueUrl(ctx: Ctx, kind: 'page' | 'popup'): string {
   }
   const page = kind === 'popup' ? 'a menu, hover card or popup' : (PAGE[ctx.route] ?? 'another page');
   const where = `${page} (${ctx.app === 'classic' ? "X's classic app" : ctx.app === 'next' ? "X's new app" : "X's app not detected"})`;
-  const browserName = /(Edg|OPR|Chrome)\/(\d+)/.exec(navigator.userAgent);
+  const browserName = /(Edg|OPR|Chrome|Firefox)\/(\d+)/.exec(navigator.userAgent);
   const os = /Mac/.test(navigator.platform) ? 'macOS' : /Win/.test(navigator.platform) ? 'Windows' : /Linux/.test(navigator.platform) ? 'Linux' : navigator.platform;
   const q = new URLSearchParams({
     template: 'bug.yml',
     title: `[${page}] `,
     page: where,
     version,
-    browser: `${browserName ? `${{ Edg: 'Edge', OPR: 'Opera', Chrome: 'Chrome' }[browserName[1]!]} ${browserName[2]}` : 'unknown'} on ${os}`,
+    browser: `${browserName ? `${{ Edg: 'Edge', OPR: 'Opera', Chrome: 'Chrome', Firefox: 'Firefox' }[browserName[1]!]} ${browserName[2]}` : 'unknown'} on ${os}`,
   });
   return `${home}/issues/new?${q}`;
 }
@@ -67,7 +67,7 @@ export async function capture(ctx: Ctx, mode: 'copy' | 'send' | 'report' = 'copy
     } catch {
       // the extension was reloaded under this tab
     }
-    const ua = /(Edg|OPR|Chrome)\/[\d.]+/.exec(navigator.userAgent)?.[0] ?? 'browser';
+    const ua = /(Edg|OPR|Chrome|Firefox)\/[\d.]+/.exec(navigator.userAgent)?.[0] ?? 'browser';
     lines.push(`x-minimal report · v${version} · ${ua} · ${navigator.platform} · names, text and links removed`, `settings ${JSON.stringify(ctx.settings)}`);
   }
   lines.push(

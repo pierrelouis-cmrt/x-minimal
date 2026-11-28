@@ -23,13 +23,28 @@ export default defineConfig({
     // rewriting (groupRules) passes through untouched.
     build: { modulePreload: { polyfill: false }, cssTarget: 'chrome105' },
   }),
-  manifest: () => ({
+  // Firefox (`bun run build:firefox`) gets the same extension. MV3 there needs an add-on id, and
+  // addons.mozilla.org asks every add-on to declare what it collects: nothing.
+  // 140 is the first Firefox that reads data_collection_permissions (and has the
+  // MAIN-world content scripts stamp.content.ts needs, since 128).
+  manifest: ({ browser }) => ({
     name: 'x–minimal: a quiet theme for x / twitter',
     short_name: 'x–minimal',
     description: 'restyles x (twitter) as one quiet column in dark or light, with words in place of icons. it collects no data.',
-    homepage_url: 'https://github.com/os6/x-minimal',
+    homepage_url: 'https://github.com/pierrelouis-cmrt/x-minimal',
     permissions: ['storage'],
     ...(dev ? { host_permissions: [`${receiver}/*`] } : {}),
+    ...(browser === 'firefox'
+      ? {
+          browser_specific_settings: {
+            gecko: {
+              id: 'x-minimal@os6.github.io',
+              strict_min_version: '140.0',
+              data_collection_permissions: { required: ['none'] },
+            },
+          },
+        }
+      : {}),
     action: { default_title: 'turn x–minimal on or off (⌥⇧r)' },
     commands: {
       toggle: {
