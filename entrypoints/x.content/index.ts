@@ -314,9 +314,11 @@ export default defineContentScript({
       if (bg && bg !== 'rgba(0, 0, 0, 0)' && lum(bg) >= 128) {
         document.body.style.removeProperty('--rx-bg');
         document.body.style.removeProperty('--rx-surface');
-      } else if (bg && bg !== 'rgba(0, 0, 0, 0)' && document.body.style.getPropertyValue('--rx-bg') !== bg) {
-        document.body.style.setProperty('--rx-bg', bg);
-        document.body.style.setProperty('--rx-surface', bg);
+      } else if (bg && bg !== 'rgba(0, 0, 0, 0)' && document.body.style.getPropertyValue('--rx-surface') !== 'var(--rx-bg)') {
+        // Fork: the dark ground is the palette's own soft black, not X's pure black (X's black surfaces are
+        // repainted to it in classic.css, "Ink"). Surfaces stay one with the ground, as they were with X's.
+        document.body.style.removeProperty('--rx-bg');
+        document.body.style.setProperty('--rx-surface', 'var(--rx-bg)');
       }
       // tune → ground (ink by default): the classic app draws its colors
       // itself, so the only way to a dark or light page is X's own display
@@ -353,8 +355,9 @@ export default defineContentScript({
       html.setAttribute('data-theme', dark ? 'dark' : 'light');
       forcing = false;
       if (dark) {
-        html.style.setProperty('--rx-bg', bg);
-        html.style.setProperty('--rx-surface', bg);
+        // Fork: the palette's soft black, not X's (see above).
+        html.style.removeProperty('--rx-bg');
+        html.style.setProperty('--rx-surface', 'var(--rx-bg)');
       } else {
         html.style.removeProperty('--rx-bg');
         html.style.removeProperty('--rx-surface');

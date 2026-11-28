@@ -44,14 +44,17 @@ html:not(#rx) .light-theme {
 html:not(#rx)[data-theme='dark'],
 html:not(#rx) [data-theme='dark'],
 html:not(#rx) .dark-theme {
-  --rx-bg: #0d0d0d;
-  --rx-surface: #151515;
-  --rx-surface-2: #1c1c1c;
-  --rx-ink: #ecebe8;
+  /* Fork: a softer black and a softer white (upstream: #0d0d0d, #151515,
+   * #1c1c1c, #ecebe8, #74746f, #222222, #333333), so text on the dark page
+   * is about 12:1 rather than 16:1. */
+  --rx-bg: #1a1a19;
+  --rx-surface: #212120;
+  --rx-surface-2: #282827;
+  --rx-ink: #dcdbd7;
   --rx-ink-2: #9a9a96;
-  --rx-ink-3: #74746f;
-  --rx-line: #222222;
-  --rx-line-2: #333333;
+  --rx-ink-3: #7d7d78;
+  --rx-line: #2c2c2b;
+  --rx-line-2: #3b3b3a;
   --rx-hover: rgba(255, 255, 255, 0.04);
   --rx-hover-faint: rgba(255, 255, 255, 0.022);
   --rx-accent: #ff6b3d;

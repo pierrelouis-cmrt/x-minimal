@@ -5319,6 +5319,17 @@ html[data-theme='light'] .r-18jsvk2 { color: var(--rx-ink); }
 html[data-theme='light'] .r-1xki9v7 { fill: var(--rx-ink-3); }
 html[data-theme='light'] .r-1a6usv1 { fill: var(--rx-ink); }
 
+/* ── Ink (the dark page), fork only ──
+ * X's dark theme is pure black with near-white text. As with paper above, its
+ * classes for the ground, the see-through header and the main text are
+ * pointed at the palette's softer black and white, just as weakly. */
+html[data-theme='dark']:not(#rx) body {
+  background-color: var(--rx-bg) !important;
+}
+html[data-theme='dark'] .r-kemksi { background-color: var(--rx-bg) }
+html[data-theme='dark'] .r-5zmot { background-color: color-mix(in srgb, var(--rx-bg) 65%, transparent) }
+html[data-theme='dark'] .r-1nao33i { color: var(--rx-ink) }
+
 /* A translation on an opened post is set at the opened post's size. */
 html:not(#rx) article[data-rx-focal] > div > div > div > div > [data-rx-trbox] > [data-rx-trbody],
 html:not(#rx) article[data-rx-focal] [data-rx-trbox]:not([data-rx-quote] *) > [data-rx-trbody] {
