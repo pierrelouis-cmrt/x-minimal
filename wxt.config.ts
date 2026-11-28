@@ -38,7 +38,7 @@ export default defineConfig({
       ? {
           browser_specific_settings: {
             gecko: {
-              id: 'x-minimal@os6.github.io',
+              id: 'x-minimal@pierrelouis-cmrt.github.io',
               strict_min_version: '140.0',
               data_collection_permissions: { required: ['none'] },
             },
