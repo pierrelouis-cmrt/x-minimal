@@ -511,7 +511,9 @@ export function mountUi(d: Deps): Ui {
         e.preventDefault();
         e.stopImmediatePropagation();
         scrim.hidden ? open('') : close();
-      } else if (k === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !editing(e) && d.settings().enabled) {
+      } else if (k === '/' && scrim.hidden && !e.metaKey && !e.ctrlKey && !e.altKey && !editing(e) && d.settings().enabled) {
+        // scrim.hidden: the palette's own input sits in a closed shadow root,
+        // so editing() only sees the host; once open, "/" is just a character.
         e.preventDefault();
         e.stopImmediatePropagation();
         open('');
